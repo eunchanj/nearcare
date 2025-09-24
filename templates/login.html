@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}로그인 - 니어케어{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+        <div style="background: white; border-radius: 20px; padding: 20px; margin-bottom: 20px; display: inline-block;">
+            <img src="{{ url_for('static', filename='images/nearcare_logo.png') }}" alt="니어케어 로고"
+                 style="max-width: 250px; height: auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));">
+        </div>
+        <h1 style="color: white; font-size: 3rem; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">니어케어</h1>
+        <p style="color: white; font-size: 1.4rem; margin-bottom: 10px; font-weight: 500;">의료 취약계층을 위한 AI 건강 플랫폼</p>
+        <div style="background: rgba(255,255,255,0.2); border-radius: 15px; padding: 15px; margin-top: 15px;">
+            <small style="color: white; font-size: 1.1rem; display: block; font-weight: 500;">
+                🔬 스마트폰으로 간편하게 건강을 체크하세요
+            </small>
+        </div>
+    </div>
+
+    {% if error %}
+    <div class="error">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <h2>사용자 구분</h2>
+        <div class="user-type-selection">
+            <div class="user-type-card" data-type="patient" onclick="selectUserType('patient')">
+                <h3>개인</h3>
+                <p>환자<br>일반 사용자</p>
+            </div>
+            <div class="user-type-card" data-type="doctor" onclick="selectUserType('doctor')">
+                <h3>기관</h3>
+                <p>요양기관, 방문 및 원격진료 의료진</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" id="loginForm" onsubmit="return validateForm('loginForm')">
+            <input type="hidden" id="user_type" name="user_type" value="" required>
+
+            <div class="form-group">
+                <label for="username">사용자 ID</label>
+                <input type="text" id="username" name="username" class="form-control" required
+                       placeholder="사용자 ID를 입력하세요" autocomplete="username">
+            </div>
+
+            <div class="form-group">
+                <label for="password">비밀번호</label>
+                <input type="password" id="password" name="password" class="form-control" required
+                       placeholder="비밀번호를 입력하세요" autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                로그인
+            </button>
+        </form>
+
+        <div style="margin-top: 30px; padding: 20px; background: #f7fafc; border-radius: 10px; border: 2px solid #e2e8f0;">
+            <h3 style="color: #2d3748; margin-bottom: 15px; font-size: 1.2rem;">데모 계정</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <strong>개인 사용자:</strong><br>
+                    ID: patient<br>
+                    PW: patient123
+                </div>
+                <div>
+                    <strong>의료진:</strong><br>
+                    ID: doctor<br>
+                    PW: doctor123
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 30px; color: #718096;">
+        <p>© 2025 니어케어 팀 | 2025 서울 AI 해커톤</p>
+        <p style="font-size: 0.9rem; margin-top: 10px;">
+            "약자와의 동행을 통한 상생도시" 부문 출품작
+        </p>
+    </div>
+</div>
+
+<script>
+// 페이지 로드시 첫 번째 사용자 타입 자동 선택
+document.addEventListener('DOMContentLoaded', function() {
+    selectUserType('patient');
+
+    // 음성 안내
+    setTimeout(() => {
+        speakText('니어케어에 오신 것을 환영합니다. 개인 또는 기관을 선택하고 로그인해주세요.');
+    }, 1500);
+});
+
+// 엔터키로 로그인
+document.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        document.getElementById('loginForm').submit();
+    }
+});
+</script>
+{% endblock %}

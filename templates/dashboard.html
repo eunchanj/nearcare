@@ -1,0 +1,558 @@
+{% extends "base.html" %}
+
+{% block title %}의료진 대시보드 - 니어케어{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🏥 환자 관리 페이지 (대시보드)</h2>
+    <p style="text-align: center; color: #718096; font-size: 1.1rem; margin-bottom: 30px;">
+        의료진을 위한 환자 건강 상태 모니터링 및 관리 대시보드
+    </p>
+
+    <!-- 대시보드 통계 -->
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <h3>총 환자 수</h3>
+            <div class="number">{{ patients|length }}</div>
+            <small style="color: #718096;">관리 중인 환자</small>
+        </div>
+
+        <div class="stat-card">
+            <h3>고위험 환자</h3>
+            <div class="number" style="color: #f56565;">
+                {{ patients|selectattr('risk_level', 'equalto', 'high')|list|length }}
+            </div>
+            <small style="color: #718096;">즉시 관리 필요</small>
+        </div>
+
+        <div class="stat-card">
+            <h3>중위험 환자</h3>
+            <div class="number" style="color: #ed8936;">
+                {{ patients|selectattr('risk_level', 'equalto', 'medium')|list|length }}
+            </div>
+            <small style="color: #718096;">정기 모니터링</small>
+        </div>
+
+        <div class="stat-card">
+            <h3>오늘 검사</h3>
+            <div class="number" style="color: #48bb78;">
+                {% set today_tests = [] %}
+                {% for patient in patients %}
+                    {% if patient.last_test and '2025' in patient.last_test %}
+                        {% set _ = today_tests.append(patient) %}
+                    {% endif %}
+                {% endfor %}
+                {{ today_tests|length }}
+            </div>
+            <small style="color: #718096;">금일 검사 건수</small>
+        </div>
+    </div>
+
+    <!-- 위험도 필터링 및 정렬 버튼 -->
+    <div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between;">
+        <div style="display: flex; gap: 10px;">
+            <button onclick="filterByRisk('all')" id="filter-all" class="btn btn-primary" style="padding: 10px 20px;">
+                👥 전체 환자
+            </button>
+            <button onclick="filterByRisk('high')" id="filter-high" class="btn" style="background: #f56565; color: white; padding: 10px 20px;">
+                🔴 고위험 환자만
+            </button>
+            <button onclick="filterByRisk('medium')" id="filter-medium" class="btn" style="background: #ed8936; color: white; padding: 10px 20px;">
+                🟡 중위험 환자
+            </button>
+            <button onclick="filterByRisk('low')" id="filter-low" class="btn" style="background: #48bb78; color: white; padding: 10px 20px;">
+                🟢 저위험 환자
+            </button>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <select onchange="sortTable(this.value)" class="form-control" style="width: 200px;">
+                <option value="risk-desc">위험도 높은 순</option>
+                <option value="risk-asc">위험도 낮은 순</option>
+                <option value="date-desc">최근 검사 순</option>
+                <option value="egfr-asc">eGFR 낮은 순</option>
+                <option value="hba1c-desc">HbA1c 높은 순</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- 환자 리스트 테이블 -->
+    <div class="result-card">
+        <h3 style="color: #667eea; margin-bottom: 25px; font-size: 1.6rem;">👥 대상 환자 리스트업 <span id="patient-count-label" style="font-size: 1rem; color: #718096;">전체 {{ patients|length }}명</span></h3>
+
+        {% if patients %}
+        <div class="patient-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th onclick="sortColumn('username')" style="cursor: pointer;">환자 ID ▲▼</th>
+                        <th onclick="sortColumn('date')" style="cursor: pointer;">최종 검사일 ▲▼</th>
+                        <th onclick="sortColumn('egfr')" style="cursor: pointer;">eGFR ▲▼<br><span style="font-size: 0.8rem; font-weight: normal;">(신장기능)</span></th>
+                        <th onclick="sortColumn('creatinine')" style="cursor: pointer;">Creatinine ▲▼<br><span style="font-size: 0.8rem; font-weight: normal;">(mg/dL)</span></th>
+                        <th onclick="sortColumn('hba1c')" style="cursor: pointer;">HbA1c ▲▼<br><span style="font-size: 0.8rem; font-weight: normal;">(%)</span></th>
+                        <th onclick="sortColumn('crp')" style="cursor: pointer;">CRP ▲▼<br><span style="font-size: 0.8rem; font-weight: normal;">(염증)</span></th>
+                        <th onclick="sortColumn('protein')" style="cursor: pointer;">단백뇨 ▲▼<br><span style="font-size: 0.8rem; font-weight: normal;">(소변)</span></th>
+                        <th onclick="sortColumn('risk')" style="cursor: pointer;">위험도 ▲▼</th>
+                        <th>관리</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in patients %}
+                    <tr onclick="selectPatient('{{ patient.username }}')"
+                        class="patient-row"
+                        data-risk="{{ patient.risk_level }}"
+                        data-username="{{ patient.username }}"
+                        data-date="{{ patient.last_test }}"
+                        data-egfr="{{ patient.ai_results.blood_indicators.eGFR or 0 }}"
+                        data-creatinine="{{ patient.ai_results.blood_indicators.Creatinine or 0 }}"
+                        data-hba1c="{{ patient.ai_results.blood_indicators.HbA1c or 0 }}"
+                        data-crp="{{ patient.ai_results.blood_indicators.CRP or 0 }}"
+                        style="cursor: pointer;">
+                        <td>
+                            <strong>{{ patient.username }}</strong>
+                        </td>
+                        <td>
+                            {{ patient.last_test[:10] }}
+                        </td>
+                        <td>
+                            <span style="font-weight: bold; color: {% if patient.ai_results.blood_indicators.eGFR >= 90 %}#48bb78{% elif patient.ai_results.blood_indicators.eGFR >= 60 %}#ed8936{% else %}#f56565{% endif %};">
+                                {{ patient.ai_results.blood_indicators.eGFR|round(1) }}
+                            </span>
+                        </td>
+                        <td>
+                            <span style="font-weight: bold; color: {% if patient.ai_results.blood_indicators.Creatinine <= 1.1 %}#48bb78{% elif patient.ai_results.blood_indicators.Creatinine <= 1.5 %}#ed8936{% else %}#f56565{% endif %};">
+                                {{ patient.ai_results.blood_indicators.Creatinine|round(2) }}
+                            </span>
+                        </td>
+                        <td>
+                            <span style="font-weight: bold; color: {% if patient.ai_results.blood_indicators.HbA1c <= 6.0 %}#48bb78{% elif patient.ai_results.blood_indicators.HbA1c <= 8.0 %}#ed8936{% else %}#f56565{% endif %};">
+                                {{ patient.ai_results.blood_indicators.HbA1c|round(1) }}
+                            </span>
+                        </td>
+                        <td>
+                            <span style="font-weight: bold; color: {% if patient.ai_results.blood_indicators.CRP <= 3.0 %}#48bb78{% else %}#ed8936{% endif %};">
+                                {{ patient.ai_results.blood_indicators.CRP|round(1) }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if patient.urine_protein %}
+                                <span style="font-weight: bold; color: {% if patient.urine_protein == 'negative' or patient.urine_protein == '음성' %}#48bb78{% else %}#f56565{% endif %};">
+                                    {{ patient.urine_protein }}
+                                </span>
+                            {% else %}
+                                <span style="color: #718096;">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="risk-badge risk-{{ patient.risk_level }}">
+                                {% if patient.risk_level == 'high' %}고위험
+                                {% elif patient.risk_level == 'medium' %}중위험
+                                {% else %}저위험
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <button onclick="event.stopPropagation(); contactPatient('{{ patient.username }}')"
+                                    class="btn" style="font-size: 0.8rem; padding: 5px 10px; background: #667eea; color: white;">
+                                연락
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 40px; color: #718096;">
+            <h4>등록된 환자가 없습니다</h4>
+            <p>환자들이 검사를 완료하면 여기에 표시됩니다.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 상세 환자 정보 (선택시 표시) -->
+    <div id="patientDetails" class="result-card" style="display: none;">
+        <h3 style="color: #667eea; margin-bottom: 25px; font-size: 1.6rem;">
+            🔍 대상 환자에 대한 Lab 수치(소변 및 혈액) 모니터링
+        </h3>
+
+        <div id="patientInfo">
+            <!-- 선택된 환자 정보가 여기에 동적으로 표시됩니다 -->
+        </div>
+    </div>
+
+    <!-- Alert 관리 시스템 -->
+    <div class="result-card">
+        <h3 style="color: #667eea; margin-bottom: 25px; font-size: 1.6rem;">🚨 관리 대상자 응급 상황 개선시 자동 Alert</h3>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+            <!-- 고위험 알림 -->
+            <div style="background: #fed7d7; border: 2px solid #f56565; border-radius: 10px; padding: 20px;">
+                <h4 style="color: #9b2c2c; margin-bottom: 15px;">🔴 고위험 알림</h4>
+                <div style="color: #742a2a;">
+                    {% set high_risk_patients = patients|selectattr('risk_level', 'equalto', 'high')|list %}
+                    {% if high_risk_patients %}
+                        {% for patient in high_risk_patients %}
+                        <div style="background: white; padding: 10px; margin-bottom: 10px; border-radius: 5px;">
+                            <strong>{{ patient.username }}</strong>
+                            <br><small>
+                                {% if patient.ai_results.blood_indicators.eGFR < 60 %}신장기능 저하 {% endif %}
+                                {% if patient.ai_results.blood_indicators.HbA1c > 8.0 %}혈당 조절 불량 {% endif %}
+                            </small>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>현재 고위험 환자가 없습니다.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 중위험 모니터링 -->
+            <div style="background: #fef5e7; border: 2px solid #ed8936; border-radius: 10px; padding: 20px;">
+                <h4 style="color: #c05621; margin-bottom: 15px;">🟡 중위험 모니터링</h4>
+                <div style="color: #7c2d12;">
+                    {% set medium_risk_patients = patients|selectattr('risk_level', 'equalto', 'medium')|list %}
+                    {% if medium_risk_patients %}
+                        {% for patient in medium_risk_patients %}
+                        <div style="background: white; padding: 10px; margin-bottom: 10px; border-radius: 5px;">
+                            <strong>{{ patient.username }}</strong>
+                            <br><small>정기 모니터링 필요</small>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>현재 중위험 환자가 없습니다.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 시스템 알림 -->
+            <div style="background: #e6fffa; border: 2px solid #38b2ac; border-radius: 10px; padding: 20px;">
+                <h4 style="color: #234e52; margin-bottom: 15px;">📊 시스템 알림</h4>
+                <div style="color: #1a365d;">
+                    <div style="background: white; padding: 10px; margin-bottom: 10px; border-radius: 5px;">
+                        <strong>자동 분석 완료</strong>
+                        <br><small>{{ patients|length }}명 환자 데이터 업데이트</small>
+                    </div>
+                    <div style="background: white; padding: 10px; margin-bottom: 10px; border-radius: 5px;">
+                        <strong>원격진료 연동 준비</strong>
+                        <br><small>FHIR/HL7 표준 적용</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 액션 버튼들 -->
+    <div style="text-align: center; margin-top: 40px;">
+        <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+            <button onclick="refreshDashboard()" class="btn btn-primary">
+                🔄 데이터 새로고침
+            </button>
+            <button onclick="exportData()" class="btn btn-success">
+                📊 환자 데이터 내보내기
+            </button>
+            <button onclick="setupAlerts()" class="btn" style="background: #ed8936; color: white;">
+                ⚙️ 알림 설정
+            </button>
+            <a href="{{ url_for('logout') }}" class="btn btn-danger">
+                🚪 로그아웃
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedPatient = null;
+let currentFilter = 'all';
+let currentSort = 'risk-desc';
+
+document.addEventListener('DOMContentLoaded', function() {
+    // 대시보드 로드시 음성 안내
+    setTimeout(() => {
+        const totalPatients = {{ patients|length }};
+        const highRiskCount = {{ patients|selectattr('risk_level', 'equalto', 'high')|list|length }};
+
+        let message = `의료진 대시보드입니다. 총 ${totalPatients}명의 환자를 관리 중입니다.`;
+        if (highRiskCount > 0) {
+            message += ` ${highRiskCount}명의 고위험 환자가 있어 주의가 필요합니다.`;
+        }
+        speakText(message);
+    }, 1000);
+
+    // 자동 새로고침 (5분마다)
+    setInterval(refreshDashboard, 300000);
+
+    // 초기 정렬 적용
+    sortTable('risk-desc');
+});
+
+// 위험도별 필터링 함수
+function filterByRisk(riskLevel) {
+    currentFilter = riskLevel;
+    const rows = document.querySelectorAll('.patient-row');
+    let visibleCount = 0;
+
+    // 모든 필터 버튼 스타일 초기화
+    document.querySelectorAll('[id^="filter-"]').forEach(btn => {
+        btn.classList.remove('active-filter');
+    });
+
+    // 활성 필터 버튼 스타일 적용
+    document.getElementById('filter-' + riskLevel).classList.add('active-filter');
+
+    rows.forEach(row => {
+        if (riskLevel === 'all' || row.dataset.risk === riskLevel) {
+            row.style.display = '';
+            visibleCount++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    // 환자 수 라벨 업데이트
+    const labelText = riskLevel === 'all' ? '전체' :
+                     riskLevel === 'high' ? '고위험' :
+                     riskLevel === 'medium' ? '중위험' : '저위험';
+    document.getElementById('patient-count-label').textContent = `${labelText} ${visibleCount}명`;
+
+    // 음성 안내
+    speakText(`${labelText} 환자 ${visibleCount}명을 표시합니다.`);
+}
+
+// 테이블 정렬 함수
+function sortTable(sortType) {
+    currentSort = sortType;
+    const tbody = document.querySelector('.patient-table tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+
+    rows.sort((a, b) => {
+        switch(sortType) {
+            case 'risk-desc':
+                const riskOrder = {'high': 3, 'medium': 2, 'low': 1};
+                return riskOrder[b.dataset.risk] - riskOrder[a.dataset.risk];
+            case 'risk-asc':
+                const riskOrderAsc = {'high': 3, 'medium': 2, 'low': 1};
+                return riskOrderAsc[a.dataset.risk] - riskOrderAsc[b.dataset.risk];
+            case 'date-desc':
+                return new Date(b.dataset.date) - new Date(a.dataset.date);
+            case 'egfr-asc':
+                return parseFloat(a.dataset.egfr) - parseFloat(b.dataset.egfr);
+            case 'hba1c-desc':
+                return parseFloat(b.dataset.hba1c) - parseFloat(a.dataset.hba1c);
+            default:
+                return 0;
+        }
+    });
+
+    // 정렬된 행을 다시 추가
+    rows.forEach(row => tbody.appendChild(row));
+}
+
+// 컬럼 클릭 정렬 함수
+function sortColumn(column) {
+    const tbody = document.querySelector('.patient-table tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+
+    rows.sort((a, b) => {
+        let aVal, bVal;
+
+        switch(column) {
+            case 'username':
+                return a.dataset.username.localeCompare(b.dataset.username);
+            case 'date':
+                return new Date(b.dataset.date) - new Date(a.dataset.date);
+            case 'egfr':
+                return parseFloat(a.dataset.egfr) - parseFloat(b.dataset.egfr);
+            case 'creatinine':
+                return parseFloat(b.dataset.creatinine) - parseFloat(a.dataset.creatinine);
+            case 'hba1c':
+                return parseFloat(b.dataset.hba1c) - parseFloat(a.dataset.hba1c);
+            case 'crp':
+                return parseFloat(b.dataset.crp) - parseFloat(a.dataset.crp);
+            case 'risk':
+                const riskOrder = {'high': 3, 'medium': 2, 'low': 1};
+                return riskOrder[b.dataset.risk] - riskOrder[a.dataset.risk];
+            default:
+                return 0;
+        }
+    });
+
+    rows.forEach(row => tbody.appendChild(row));
+}
+
+function selectPatient(username) {
+    selectedPatient = username;
+
+    // 환자 정보 표시
+    const patientDetails = document.getElementById('patientDetails');
+    const patientInfo = document.getElementById('patientInfo');
+
+    // 선택된 환자의 상세 정보 찾기
+    const patients = {{ patients|tojson }};
+    const patient = patients.find(p => p.username === username);
+
+    if (patient) {
+        patientInfo.innerHTML = `
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 25px;">
+                <div class="indicator">
+                    <h4>환자 ID</h4>
+                    <div class="value" style="font-size: 1.5rem;">${patient.username}</div>
+                </div>
+                <div class="indicator">
+                    <h4>최종 검사일</h4>
+                    <div class="value" style="font-size: 1.2rem;">${patient.last_test.substring(0, 10)}</div>
+                </div>
+                <div class="indicator">
+                    <h4>위험도</h4>
+                    <div class="value" style="font-size: 1.2rem; color: ${patient.risk_level === 'high' ? '#f56565' : patient.risk_level === 'medium' ? '#ed8936' : '#48bb78'};">
+                        ${patient.risk_level === 'high' ? '고위험' : patient.risk_level === 'medium' ? '중위험' : '저위험'}
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                <div class="indicator">
+                    <h4>eGFR</h4>
+                    <div class="value">${patient.ai_results.blood_indicators.eGFR}</div>
+                    <div class="unit">mL/min/1.73m²</div>
+                </div>
+                <div class="indicator">
+                    <h4>HbA1c</h4>
+                    <div class="value">${patient.ai_results.blood_indicators.HbA1c}</div>
+                    <div class="unit">%</div>
+                </div>
+                <div class="indicator">
+                    <h4>CRP</h4>
+                    <div class="value">${patient.ai_results.blood_indicators.CRP}</div>
+                    <div class="unit">mg/L</div>
+                </div>
+                <div class="indicator">
+                    <h4>BMI</h4>
+                    <div class="value">${patient.ai_results.bmi}</div>
+                    <div class="unit">kg/m²</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 25px; text-align: center;">
+                <button onclick="contactPatient('${username}')" class="btn btn-primary" style="margin-right: 10px;">📞 환자 연락</button>
+                <button onclick="scheduleVisit('${username}')" class="btn btn-success" style="margin-right: 10px;">🏥 방문 예약</button>
+                <button onclick="viewTrend('${username}')" class="btn" style="background: #667eea; color: white;">📈 추세 분석</button>
+            </div>
+        `;
+
+        patientDetails.style.display = 'block';
+        patientDetails.scrollIntoView({ behavior: 'smooth' });
+
+        speakText(`${username} 환자의 상세 정보를 표시했습니다.`);
+    }
+}
+
+function contactPatient(username) {
+    alert(`${username} 환자에게 연락하는 기능입니다.\n\n실제 앱에서는:\n- 자동 전화 연결\n- SMS 발송\n- 원격진료 예약\n등의 기능을 제공합니다.`);
+    speakText(`${username} 환자 연락 기능을 실행합니다.`);
+}
+
+function scheduleVisit(username) {
+    alert(`${username} 환자의 방문 예약 기능입니다.\n\n- 방문간호 일정 조정\n- 의료진 배정\n- 검사 항목 설정`);
+}
+
+function viewTrend(username) {
+    alert(`${username} 환자의 건강 지표 추세 분석을 표시합니다.\n\n- 시계열 그래프\n- 변화율 분석\n- 예측 모델링`);
+}
+
+function refreshDashboard() {
+    location.reload();
+    speakText('대시보드를 새로고침합니다.');
+}
+
+function exportData() {
+    // 실제 앱에서는 CSV/Excel 다운로드 기능
+    alert('환자 데이터를 CSV 형태로 내보내는 기능입니다.\n\n실제 앱에서는 개인정보 보호 정책에 따라 제한적으로 제공됩니다.');
+}
+
+function setupAlerts() {
+    alert('알림 설정 기능입니다.\n\n- 위험도별 알림 기준 설정\n- 연락처 관리\n- 알림 빈도 조정');
+}
+
+// 실시간 알림 시뮬레이션
+setTimeout(() => {
+    const highRiskCount = {{ patients|selectattr('risk_level', 'equalto', 'high')|list|length }};
+    if (highRiskCount > 0) {
+        // 5초 후 고위험 환자 알림
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed; top: 20px; right: 20px;
+            background: #fed7d7; border: 2px solid #f56565;
+            padding: 15px; border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000; max-width: 300px;
+        `;
+        notification.innerHTML = `
+            <strong style="color: #9b2c2c;">🚨 고위험 환자 알림</strong><br>
+            <span style="color: #742a2a;">즉시 확인이 필요한 환자가 ${highRiskCount}명 있습니다.</span>
+            <button onclick="this.parentElement.remove()" style="float: right; background: none; border: none; color: #9b2c2c; font-weight: bold; cursor: pointer;">×</button>
+        `;
+        document.body.appendChild(notification);
+
+        // 자동 제거
+        setTimeout(() => {
+            if (notification.parentElement) {
+                notification.remove();
+            }
+        }, 10000);
+    }
+}, 5000);
+</script>
+
+<style>
+/* 활성 필터 버튼 스타일 */
+.active-filter {
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.5);
+    transform: scale(1.05);
+}
+
+/* 테이블 헤더 호버 효과 */
+th[onclick]:hover {
+    background-color: #e2e8f0;
+    cursor: pointer;
+}
+
+/* 정렬 가능 컬럼 표시 */
+th[onclick] {
+    user-select: none;
+    position: relative;
+}
+
+/* 위험도 배지 스타일 개선 */
+.risk-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+.risk-high {
+    background: #fed7d7;
+    color: #9b2c2c;
+}
+
+.risk-medium {
+    background: #fef5e7;
+    color: #c05621;
+}
+
+.risk-low {
+    background: #c6f6d5;
+    color: #22543d;
+}
+
+/* 환자 행 호버 효과 */
+.patient-row:hover {
+    background-color: #f7fafc;
+}
+
+/* 필터 버튼 트랜지션 */
+.btn {
+    transition: all 0.3s ease;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,436 @@
+{% extends "base.html" %}
+
+{% block title %}건강 상담 챗봇 - 니어케어{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🤖 건강 리포트 기반 챗봇 시스템</h2>
+
+    <!-- 챗봇 메시지 영역 -->
+    <div class="result-card">
+        <h3 style="color: #667eea; margin-bottom: 25px; font-size: 1.6rem;">💬 AI 건강 상담</h3>
+
+        <div id="chatMessages" style="height: 400px; overflow-y: auto; border: 2px solid #e2e8f0; border-radius: 10px; padding: 20px; background: #f7fafc; margin-bottom: 20px;">
+            <!-- 초기 인사 메시지 -->
+            <div class="message bot-message">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <div class="message-text">
+                        안녕하세요! 니어케어 AI 건강 상담 도우미입니다.
+                        검사 결과를 바탕으로 건강에 대한 궁금한 점을 물어보세요.
+                        {% if latest_results %}
+                        최근 검사 결과가 있어 더 정확한 상담이 가능합니다.
+                        {% else %}
+                        먼저 건강 검사를 받으시면 더 개인화된 상담을 받으실 수 있습니다.
+                        {% endif %}
+                    </div>
+                    <div class="message-time">니어케어 AI</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 메시지 입력 영역 -->
+        <div style="display: flex; gap: 10px; align-items: flex-end;">
+            <div style="flex: 1;">
+                <textarea id="messageInput" placeholder="건강에 대한 궁금한 점을 물어보세요..."
+                         style="width: 100%; min-height: 60px; padding: 15px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1.1rem; resize: vertical; font-family: inherit;"
+                         onkeypress="handleKeyPress(event)"></textarea>
+            </div>
+            <button onclick="sendMessage()" class="btn btn-primary" style="min-height: 60px; padding: 0 25px;">
+                📤 전송
+            </button>
+        </div>
+
+        <!-- 음성 입력 버튼 -->
+        <div style="text-align: center; margin-top: 15px;">
+            <button onclick="startVoiceInput()" id="voiceBtn" class="btn" style="background: #ed8936; color: white; margin-right: 10px;">
+                🎤 음성 입력
+            </button>
+            <button onclick="readLastMessage()" class="btn" style="background: #48bb78; color: white; margin-right: 10px;">
+                🔊 마지막 답변 읽기
+            </button>
+            <button onclick="stopSpeaking()" class="btn" style="background: #f56565; color: white;">
+                🔇 음성 중지
+            </button>
+        </div>
+    </div>
+
+    <!-- 추천 질문들 -->
+    <div class="result-card">
+        <h3 style="color: #667eea; margin-bottom: 20px; font-size: 1.4rem;">💡 추천 질문</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+            {% if personalized_questions %}
+                {% for question in personalized_questions %}
+                <button onclick="askQuestion('{{ question }}')" class="suggestion-btn">
+                    {% if '신장' in question %}
+                        🫘 {{ question }}
+                    {% elif '혈당' in question or '당뇨' in question %}
+                        🍯 {{ question }}
+                    {% elif '염증' in question %}
+                        🔥 {{ question }}
+                    {% elif '체중' in question %}
+                        ⚖️ {{ question }}
+                    {% else %}
+                        💡 {{ question }}
+                    {% endif %}
+                </button>
+                {% endfor %}
+            {% else %}
+            <button onclick="askQuestion('건강 검사는 어떻게 받나요?')" class="suggestion-btn">
+                🔬 건강 검사 방법
+            </button>
+            <button onclick="askQuestion('소변 검사로 무엇을 알 수 있나요?')" class="suggestion-btn">
+                🧪 소변 검사의 의미
+            </button>
+            <button onclick="askQuestion('정기 검진은 왜 중요한가요?')" class="suggestion-btn">
+                📅 정기 검진의 중요성
+            </button>
+            <button onclick="askQuestion('건강한 생활습관은 무엇인가요?')" class="suggestion-btn">
+                💪 건강한 생활습관
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 액션 버튼들 -->
+    <div style="text-align: center; margin-top: 30px;">
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+            {% if latest_results %}
+            <a href="{{ url_for('results') }}" class="btn btn-primary">
+                📊 검사 결과로 돌아가기
+            </a>
+            {% else %}
+            <a href="{{ url_for('urine_test') }}" class="btn btn-primary">
+                🔬 건강 검사 받기
+            </a>
+            {% endif %}
+            <a href="{{ url_for('medical_consultation') }}" class="btn btn-success">
+                🏥 의료기관 연결
+            </a>
+            <button onclick="clearChat()" class="btn" style="background: #ed8936; color: white;">
+                🗑️ 대화 초기화
+            </button>
+        </div>
+    </div>
+
+    <!-- 중요 고지사항 -->
+    <div style="margin-top: 30px; padding: 20px; background: #fff5f5; border-radius: 10px; border: 2px solid #fed7d7;">
+        <h4 style="color: #c53030; margin-bottom: 10px;">⚠️ 중요 고지사항</h4>
+        <ul style="color: #742a2a; margin: 0; padding-left: 20px;">
+            <li>이 챗봇은 참고 정보 제공 목적이며 의학적 진단이나 치료를 대체하지 않습니다.</li>
+            <li>심각한 증상이나 응급상황 시 즉시 119 또는 병원에 연락하세요.</li>
+            <li>정확한 진단과 치료를 위해서는 반드시 전문의 상담을 받으시기 바랍니다.</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+/* 채팅 메시지 스타일 */
+.message {
+    display: flex;
+    margin-bottom: 20px;
+    align-items: flex-start;
+}
+
+.message-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    margin-right: 15px;
+    flex-shrink: 0;
+}
+
+.bot-message .message-avatar {
+    background: #667eea;
+    color: white;
+}
+
+.user-message {
+    flex-direction: row-reverse;
+}
+
+.user-message .message-avatar {
+    background: #48bb78;
+    color: white;
+    margin-right: 0;
+    margin-left: 15px;
+}
+
+.message-content {
+    flex: 1;
+    max-width: 80%;
+}
+
+.user-message .message-content {
+    text-align: right;
+}
+
+.message-text {
+    background: white;
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    font-size: 1.1rem;
+    line-height: 1.5;
+    margin-bottom: 5px;
+}
+
+.user-message .message-text {
+    background: #667eea;
+    color: white;
+}
+
+.message-time {
+    font-size: 0.8rem;
+    color: #718096;
+    margin-top: 5px;
+}
+
+/* 추천 질문 버튼 */
+.suggestion-btn {
+    background: #f7fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 1rem;
+    color: #2d3748;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+}
+
+.suggestion-btn:hover {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+    transform: translateY(-2px);
+}
+
+/* 로딩 애니메이션 */
+.typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 15px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.typing-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #667eea;
+    animation: typing 1.4s infinite;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+    30% { transform: translateY(-10px); opacity: 1; }
+}
+</style>
+
+<script>
+let isListening = false;
+let lastBotMessage = '';
+
+document.addEventListener('DOMContentLoaded', function() {
+    // 페이지 로드시 음성 안내
+    setTimeout(() => {
+        speakText('건강 상담 챗봇입니다. 궁금한 건강 정보를 물어보세요.');
+    }, 1000);
+
+    // 메시지 입력 영역에 포커스
+    document.getElementById('messageInput').focus();
+});
+
+function sendMessage() {
+    const messageInput = document.getElementById('messageInput');
+    const message = messageInput.value.trim();
+
+    if (!message) return;
+
+    // 사용자 메시지 추가
+    addMessage(message, 'user');
+    messageInput.value = '';
+
+    // 타이핑 인디케이터 표시
+    showTypingIndicator();
+
+    // 서버로 메시지 전송
+    console.log('🚀 메시지 전송:', message);
+    fetch('/chat_message', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ message: message })
+    })
+    .then(response => {
+        console.log('📡 서버 응답 상태:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('📝 서버 응답 데이터:', data);
+        // 타이핑 인디케이터 제거
+        hideTypingIndicator();
+
+        if (data.error) {
+            console.error('❌ 서버 오류:', data.error);
+            addMessage('죄송합니다. 오류가 발생했습니다: ' + data.error, 'bot');
+        } else {
+            console.log('✅ 챗봇 응답 성공:', data.response.substring(0, 50) + '...');
+            addMessage(data.response, 'bot');
+            lastBotMessage = data.response;
+            // 봇 응답 음성으로 읽기
+            setTimeout(() => speakText(data.response), 500);
+        }
+    })
+    .catch(error => {
+        console.error('🚨 네트워크 오류:', error);
+        hideTypingIndicator();
+        addMessage('네트워크 오류가 발생했습니다. 다시 시도해주세요.', 'bot');
+    });
+}
+
+function addMessage(text, sender) {
+    const chatMessages = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}-message`;
+
+    const currentTime = new Date().toLocaleTimeString();
+    const avatar = sender === 'user' ? '👤' : '🤖';
+    const senderName = sender === 'user' ? '나' : '니어케어 AI';
+
+    messageDiv.innerHTML = `
+        <div class="message-avatar">${avatar}</div>
+        <div class="message-content">
+            <div class="message-text">${text}</div>
+            <div class="message-time">${senderName} • ${currentTime}</div>
+        </div>
+    `;
+
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function showTypingIndicator() {
+    const chatMessages = document.getElementById('chatMessages');
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'message bot-message';
+    typingDiv.id = 'typingIndicator';
+
+    typingDiv.innerHTML = `
+        <div class="message-avatar">🤖</div>
+        <div class="message-content">
+            <div class="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+    `;
+
+    chatMessages.appendChild(typingDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function hideTypingIndicator() {
+    const typingIndicator = document.getElementById('typingIndicator');
+    if (typingIndicator) {
+        typingIndicator.remove();
+    }
+}
+
+function askQuestion(question) {
+    document.getElementById('messageInput').value = question;
+    sendMessage();
+}
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+}
+
+function startVoiceInput() {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        alert('죄송합니다. 이 브라우저는 음성 인식을 지원하지 않습니다.');
+        return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = 'ko-KR';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    const voiceBtn = document.getElementById('voiceBtn');
+
+    recognition.onstart = function() {
+        isListening = true;
+        voiceBtn.innerHTML = '🔴 듣는 중...';
+        voiceBtn.style.background = '#f56565';
+        speakText('말씀해주세요.');
+    };
+
+    recognition.onresult = function(event) {
+        const text = event.results[0][0].transcript;
+        document.getElementById('messageInput').value = text;
+        sendMessage();
+    };
+
+    recognition.onend = function() {
+        isListening = false;
+        voiceBtn.innerHTML = '🎤 음성 입력';
+        voiceBtn.style.background = '#ed8936';
+    };
+
+    recognition.onerror = function(event) {
+        isListening = false;
+        voiceBtn.innerHTML = '🎤 음성 입력';
+        voiceBtn.style.background = '#ed8936';
+        alert('음성 인식 중 오류가 발생했습니다: ' + event.error);
+    };
+
+    recognition.start();
+}
+
+function readLastMessage() {
+    if (lastBotMessage) {
+        speakText(lastBotMessage);
+    } else {
+        speakText('읽을 메시지가 없습니다.');
+    }
+}
+
+function clearChat() {
+    if (confirm('대화 내역을 모두 삭제하시겠습니까?')) {
+        const chatMessages = document.getElementById('chatMessages');
+        chatMessages.innerHTML = `
+            <div class="message bot-message">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <div class="message-text">
+                        대화가 초기화되었습니다. 새로운 질문을 해주세요!
+                    </div>
+                    <div class="message-time">니어케어 AI</div>
+                </div>
+            </div>
+        `;
+        lastBotMessage = '';
+        speakText('대화가 초기화되었습니다.');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,511 @@
+{% extends "base.html" %}
+
+{% block title %}AI 분석 결과 - 니어케어{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🤖 AI 분석 결과</h2>
+    <p style="text-align: center; color: #718096; font-size: 1.1rem; margin-bottom: 30px;">
+        소변 분석을 통해 AI가 예측한 건강 지표와 개인별 건강 리포트입니다
+    </p>
+
+    <!-- 검사 지표 결과 -->
+    <div class="result-card">
+        <h3 style="color: #667eea; margin-bottom: 25px; font-size: 1.6rem;">📊 검사 지표 결과</h3>
+
+        <!-- 소변 검사 결과 테이블 -->
+        <h4 style="color: #2d3748; margin: 20px 0 15px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;">🧪 소변 검사 결과</h4>
+        <div style="overflow-x: auto; margin-bottom: 30px;">
+            <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <thead>
+                    <tr style="background: #667eea; color: white;">
+                        <th style="padding: 15px; text-align: left; font-weight: 600;">검사 항목</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600;">결과값</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600;">정상범위</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600;">상태</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 15px; font-weight: 500;">비중 (Specific Gravity)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.urine_data.specific_gravity }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">1.010-1.025</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.urine_data.specific_gravity >= 1.010 and results.urine_data.specific_gravity <= 1.025 %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% else %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 주의</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 15px; font-weight: 500;">pH (산성도)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.urine_data.ph }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">5.0-8.0</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.urine_data.ph >= 5.0 and results.urine_data.ph <= 8.0 %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% else %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 주의</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 15px; font-weight: 500;">백혈구 (Leukocytes)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.urine_data.leukocytes }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">음성 (-)</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.urine_data.leukocytes == '음성' or results.urine_data.leukocytes == 'negative' %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% else %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 주의</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 15px; font-weight: 500;">단백뇨 (Protein)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.urine_data.protein }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">음성 (-)</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.urine_data.protein == '음성' or results.urine_data.protein == 'negative' %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% else %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 주의</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 15px; font-weight: 500;">요당 (Glucose)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.urine_data.glucose }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">음성 (-)</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.urine_data.glucose == '음성' or results.urine_data.glucose == 'negative' %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% else %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 주의</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 15px; font-weight: 500;">케톤 (Ketones)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.urine_data.ketones }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">음성 (-)</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.urine_data.ketones == '음성' or results.urine_data.ketones == 'negative' %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% else %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 주의</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 15px; font-weight: 500;">빌리루빈 (Bilirubin)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.urine_data.bilirubin }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">음성 (-)</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.urine_data.bilirubin == '음성' or results.urine_data.bilirubin == 'negative' %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% else %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 주의</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 15px; font-weight: 500;">우로빌리노겐 (Urobilinogen)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.urine_data.urobilinogen }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">정상 (Normal)</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.urine_data.urobilinogen == '정상' or results.urine_data.urobilinogen == 'normal' %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% else %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 주의</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 15px; font-weight: 500;">혈액 (Blood)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.urine_data.blood }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">음성 (-)</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.urine_data.blood == '음성' or results.urine_data.blood == 'negative' %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% else %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 주의</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px 15px; font-weight: 500;">아질산염 (Nitrites)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.urine_data.nitrites }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">음성 (-)</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.urine_data.nitrites == '음성' or results.urine_data.nitrites == 'negative' %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% else %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 주의</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 혈액 지표 추정치 테이블 -->
+        <h4 style="color: #2d3748; margin: 20px 0 15px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;">🩸 혈액 지표 추정치</h4>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <thead>
+                    <tr style="background: #667eea; color: white;">
+                        <th style="padding: 15px; text-align: left; font-weight: 600;">검사 항목</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600;">결과값</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600;">단위</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600;">정상범위</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600;">상태</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 15px; font-weight: 500;">eGFR (신장기능)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.blood_indicators.eGFR }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">mL/min/1.73m²</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">≥90</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.blood_indicators.eGFR >= 90 %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% elif results.blood_indicators.eGFR >= 60 %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 경미한 저하</span>
+                            {% else %}
+                            <span style="color: #f56565; font-weight: bold;">🚨 주의 필요</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 15px; font-weight: 500;">Creatinine (크레아티닌)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.blood_indicators.Creatinine }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">mg/dL</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">0.6-1.1</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.blood_indicators.Creatinine <= 1.1 %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% elif results.blood_indicators.Creatinine <= 1.5 %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 경미한 상승</span>
+                            {% else %}
+                            <span style="color: #f56565; font-weight: bold;">🚨 상승</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 15px; font-weight: 500;">HbA1c (당화혈색소)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.blood_indicators.HbA1c }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">%</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">≤6.0</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.blood_indicators.HbA1c <= 6.0 %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% elif results.blood_indicators.HbA1c <= 8.0 %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 경계성</span>
+                            {% else %}
+                            <span style="color: #f56565; font-weight: bold;">🚨 조절 필요</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 15px; font-weight: 500;">Glucose (혈당)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.blood_indicators.Glucose }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">mg/dL</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">70-126</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.blood_indicators.Glucose <= 126 %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% elif results.blood_indicators.Glucose <= 200 %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 경계성</span>
+                            {% else %}
+                            <span style="color: #f56565; font-weight: bold;">🚨 상승</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 15px; font-weight: 500;">CRP (염증지표)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.blood_indicators.CRP }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">mg/L</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">≤3.0</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.blood_indicators.CRP <= 3.0 %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% else %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 경미한 상승</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr {% if results.blood_indicators.PSA %}style="border-bottom: 1px solid #e2e8f0;"{% endif %}>
+                        <td style="padding: 12px 15px; font-weight: 500;">WBC (백혈구)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.blood_indicators.WBC }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">/μL</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">4,000-10,000</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.blood_indicators.WBC <= 10000 %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% else %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 경미한 상승</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% if results.blood_indicators.PSA %}
+                    <tr>
+                        <td style="padding: 12px 15px; font-weight: 500;">PSA (전립선특이항원)</td>
+                        <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ results.blood_indicators.PSA }}</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">ng/mL</td>
+                        <td style="padding: 12px 15px; text-align: center; color: #718096;">≤4.0</td>
+                        <td style="padding: 12px 15px; text-align: center;">
+                            {% if results.blood_indicators.PSA <= 4.0 %}
+                            <span style="color: #48bb78; font-weight: bold;">✅ 정상</span>
+                            {% else %}
+                            <span style="color: #ed8936; font-weight: bold;">⚠️ 정기 검진 권장</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 건강 상태 요약 -->
+    <div class="health-report">
+        <h3>📋 요약</h3>
+        <div style="background: white; padding: 25px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <h4 style="color: #2d3748; margin-bottom: 20px; font-size: 1.3rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;">📋 건강 상태 요약</h4>
+            <div style="display: grid; gap: 15px;">
+                {% for report_item in results.health_report %}
+                <div style="padding: 15px; background: #f8fafc; border-radius: 8px; border-left: 4px solid #4299e1;">
+                    <p style="margin: 0; font-size: 1.05rem; line-height: 1.6; color: #2d3748;">
+                        {{ report_item|replace('**', '')|replace('*', '')|replace('#', '') }}
+                    </p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 개인별 체크리스트 -->
+    <div class="recommendations">
+        <h3>📋 개인별 건강 체크리스트</h3>
+        <div style="background: white; padding: 25px; border-radius: 10px; margin-bottom: 20px;">
+            <h4 style="color: #22543d; margin-bottom: 20px; font-size: 1.3rem;">맞춤형 건강 관리 가이드</h4>
+            <div style="display: grid; gap: 15px;">
+                {% for checklist_item in results.recommendations %}
+                <div style="padding: 15px; background: #f7fafc; border-radius: 8px; border-left: 4px solid #667eea;">
+                    <p style="margin: 0; font-size: 1.05rem; line-height: 1.6;">{{ checklist_item }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 4개 추가 기능 버튼 (1줄 배치) -->
+    <div style="text-align: center; margin-top: 40px;">
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 1000px; margin: 0 auto;">
+            <a href="{{ url_for('chatbot') }}" class="btn btn-primary" style="padding: 15px 10px; font-size: 0.95rem;">
+                🤖 상담 챗봇
+            </a>
+            <button onclick="window.print()" class="btn" style="background: #38b2ac; color: white; padding: 15px 10px; font-size: 0.95rem;">
+                🖨️ 결과 인쇄
+            </button>
+            <a href="{{ url_for('medical_consultation') }}" class="btn btn-success" style="padding: 15px 10px; font-size: 0.95rem;">
+                🏥 의료기관 연결
+            </a>
+            <a href="{{ url_for('urine_test') }}" class="btn" style="background: #ed8936; color: white; padding: 15px 10px; font-size: 0.95rem;">
+                🔬 새검사 입력
+            </a>
+        </div>
+    </div>
+
+    <!-- 건강 리포트 기타 정보 (참고용) -->
+    <div style="margin-top: 40px; padding: 15px; background: #f7fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+        <h5 style="color: #4a5568; margin-bottom: 12px; font-size: 0.95rem; text-align: center;">📊 검사 정보</h5>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px;">
+            <div style="text-align: center; padding: 8px; background: white; border-radius: 6px; font-size: 0.85rem;">
+                <span style="color: #718096;">측정 시간</span><br>
+                <span style="color: #4a5568; font-weight: 500;" id="currentDateTime"></span>
+            </div>
+            <div style="text-align: center; padding: 8px; background: white; border-radius: 6px; font-size: 0.85rem;">
+                <span style="color: #718096;">신뢰도</span><br>
+                <span style="color: #48bb78; font-weight: 500;">높음 (85%)</span>
+            </div>
+            <div style="text-align: center; padding: 8px; background: white; border-radius: 6px; font-size: 0.85rem;">
+                <span style="color: #718096;">분석 상태</span><br>
+                <span style="color: #4299e1; font-weight: 500;">완료</span>
+            </div>
+        </div>
+        <p style="color: #718096; font-size: 0.8rem; text-align: center; margin: 0;">
+            * AI 예측치로 참고용이며, 정확한 진단은 의료진과 상담하시기 바랍니다.
+        </p>
+    </div>
+
+    <!-- 중요 안내사항 -->
+    <div style="text-align: center; margin-top: 20px;">
+        <div style="padding: 20px; background: #fff5f5; border-radius: 10px; border: 2px solid #fed7d7;">
+            <h4 style="color: #c53030; margin-bottom: 10px;">⚠️ 중요 안내사항</h4>
+            <p style="color: #742a2a; margin-bottom: 10px;">
+                이 결과는 AI 예측치로 참고용이며, 정확한 진단은 의료진과 상담하시기 바랍니다.
+            </p>
+            <p style="color: #742a2a; margin-bottom: 0; font-size: 0.9rem;">
+                응급상황 발생시 즉시 119 또는 가까운 응급실로 연락하세요.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 현재 날짜와 시간 설정
+    const now = new Date();
+    const formattedDateTime = now.toLocaleString('ko-KR', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    document.getElementById('currentDateTime').textContent = formattedDateTime;
+
+    // 결과 페이지 로드시 음성 안내
+    setTimeout(() => {
+        const healthStatus = getOverallHealthStatus();
+        speakText(`AI 분석이 완료되었습니다. 전반적인 건강 상태는 ${healthStatus}입니다. 자세한 내용을 확인해주세요.`);
+    }, 1000);
+
+    // 각 지표에 클릭 이벤트 추가
+    document.querySelectorAll('.indicator').forEach(indicator => {
+        indicator.addEventListener('click', function() {
+            const title = this.querySelector('h4').textContent;
+            const value = this.querySelector('.value').textContent;
+            const unit = this.querySelector('.unit').textContent;
+            speakText(`${title}: ${value} ${unit}`);
+        });
+    });
+});
+
+function getOverallHealthStatus() {
+    const egfr = {{ results.blood_indicators.eGFR }};
+    const hba1c = {{ results.blood_indicators.HbA1c }};
+    const bmi = {{ results.bmi }};
+
+    let riskFactors = 0;
+    if (egfr < 90) riskFactors++;
+    if (hba1c > 6.5) riskFactors++;
+    if (bmi > 25) riskFactors++;
+
+    if (riskFactors === 0) return '양호';
+    else if (riskFactors <= 1) return '보통';
+    else return '주의 필요';
+}
+
+function shareResults() {
+    if (navigator.share) {
+        navigator.share({
+            title: '니어케어 건강 검진 결과',
+            text: 'AI가 분석한 건강 검진 결과를 확인해보세요.',
+            url: window.location.href
+        });
+    } else {
+        // 대체 공유 방법
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(() => {
+            alert('결과 링크가 복사되었습니다!');
+        });
+    }
+}
+
+function downloadReport() {
+    // 건강 리포트를 텍스트 파일로 다운로드
+    const reportContent = generateReportText();
+    const blob = new Blob([reportContent], { type: 'text/plain;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `니어케어_건강리포트_${new Date().toISOString().split('T')[0]}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+
+    speakText('건강 리포트를 다운로드합니다.');
+}
+
+function generateReportText() {
+    const currentDate = new Date().toLocaleDateString('ko-KR');
+    const currentTime = new Date().toLocaleTimeString('ko-KR');
+
+    let report = `니어케어 AI 건강 검진 리포트\n`;
+    report += `생성일시: ${currentDate} ${currentTime}\n`;
+    report += `=================\n\n`;
+
+    report += `[검사 결과]\n`;
+    report += `- 신장기능 (eGFR): {{ results.blood_indicators.eGFR }} mL/min/1.73m²\n`;
+    report += `- 크레아티닌: {{ results.blood_indicators.Creatinine }} mg/dL\n`;
+    report += `- 당화혈색소 (HbA1c): {{ results.blood_indicators.HbA1c }}%\n`;
+    report += `- 혈당 (Glucose): {{ results.blood_indicators.Glucose }} mg/dL\n`;
+    report += `- 염증지표 (CRP): {{ results.blood_indicators.CRP }} mg/L\n`;
+    report += `- 백혈구 (WBC): {{ results.blood_indicators.WBC }} /μL\n`;
+    {% if results.blood_indicators.PSA %}
+    report += `- 전립선특이항원 (PSA): {{ results.blood_indicators.PSA }} ng/mL\n`;
+    {% endif %}
+    report += `- 체질량지수 (BMI): {{ results.bmi }}\n\n`;
+
+    report += `[건강 상태 분석]\n`;
+    {% for item in results.health_report %}
+    report += `- {{ item|replace('"', '')|replace("'", '') }}\n`;
+    {% endfor %}
+
+    report += `\n[건강 권장사항]\n`;
+    {% for item in results.recommendations %}
+    report += `- {{ item|replace('"', '')|replace("'", '') }}\n`;
+    {% endfor %}
+
+    report += `\n[중요 고지사항]\n`;
+    report += `- 본 결과는 AI 예측치로 참고용이며, 정확한 진단은 의료진과 상담하시기 바랍니다.\n`;
+    report += `- 응급상황 발생시 즉시 119 또는 가까운 응급실로 연락하세요.\n`;
+    report += `- 본 서비스는 의료기기가 아니며, 진단 목적으로 사용할 수 없습니다.\n\n`;
+
+    report += `니어케어 (NearCare) - 의료 취약계층을 위한 AI 건강 플랫폼\n`;
+    report += `2025 서울 AI 해커톤 출품작\n`;
+
+    return report;
+}
+
+// 인쇄시 스타일 최적화
+window.addEventListener('beforeprint', function() {
+    document.body.classList.add('printing');
+});
+
+window.addEventListener('afterprint', function() {
+    document.body.classList.remove('printing');
+});
+</script>
+
+<style>
+/* 인쇄용 스타일 */
+@media print {
+    .btn { display: none !important; }
+    .header { page-break-after: avoid; }
+    .result-card { page-break-inside: avoid; margin-bottom: 20px; }
+    body { background: white !important; }
+    .card { box-shadow: none !important; }
+}
+
+/* 접근성 개선 */
+.indicator:hover {
+    transform: translateY(-2px);
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.indicator:focus {
+    outline: 3px solid #667eea;
+    outline-offset: 2px;
+}
+</style>
+{% endblock %}

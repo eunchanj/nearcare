@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}정보 입력 - 니어케어{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🔬 정보 입력</h2>
+    <p style="text-align: center; color: #718096; font-size: 1.1rem; margin-bottom: 30px;">
+        건강 정보를 입력하여 건강 상태를 확인하세요
+    </p>
+
+    <form method="POST" action="{{ url_for('submit_test') }}" id="urineTestForm" onsubmit="return validateForm('urineTestForm')">
+        <!-- 기본 정보 섹션 -->
+        <div class="result-card">
+            <h3 style="color: #667eea; margin-bottom: 20px; font-size: 1.5rem;">📋 기본 정보</h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <div class="form-group">
+                    <label for="age">나이</label>
+                    <input type="number" id="age" name="age" class="form-control" required
+                           min="1" max="150" placeholder="예: 65">
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">성별</label>
+                    <select id="gender" name="gender" class="form-control" required>
+                        <option value="">선택하세요</option>
+                        <option value="male">남성</option>
+                        <option value="female">여성</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="height">키 (cm)</label>
+                    <input type="number" id="height" name="height" class="form-control" required
+                           min="50" max="250" placeholder="예: 165">
+                </div>
+
+                <div class="form-group">
+                    <label for="weight">체중 (kg)</label>
+                    <input type="number" id="weight" name="weight" class="form-control" required
+                           min="10" max="300" placeholder="예: 70">
+                </div>
+            </div>
+        </div>
+
+        <!-- 소변 항목 섹션 -->
+        <div class="result-card">
+            <h3 style="color: #667eea; margin-bottom: 20px; font-size: 1.5rem;">🧪 소변 항목</h3>
+            <p style="color: #718096; margin-bottom: 25px;">
+                소변시험지의 각 항목별 결과를 선택하거나 스마트폰 촬영으로 자동 인식하세요
+            </p>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                <div class="form-group">
+                    <label for="specific_gravity">비중 (Specific Gravity)</label>
+                    <select id="specific_gravity" name="specific_gravity" class="form-control" required>
+                        <option value="">선택하세요</option>
+                        <option value="1.000">1.000 (낮음)</option>
+                        <option value="1.010">1.010 (정상)</option>
+                        <option value="1.020">1.020 (정상)</option>
+                        <option value="1.030">1.030 (높음)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="ph">산성도 (pH)</label>
+                    <select id="ph" name="ph" class="form-control" required>
+                        <option value="">선택하세요</option>
+                        <option value="5.0">5.0 (산성)</option>
+                        <option value="6.0">6.0 (약산성)</option>
+                        <option value="7.0">7.0 (중성)</option>
+                        <option value="8.0">8.0 (알칼리성)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="leukocytes">백혈구 (Leukocytes)</label>
+                    <select id="leukocytes" name="leukocytes" class="form-control" required>
+                        <option value="">선택하세요</option>
+                        <option value="negative">음성 (-)</option>
+                        <option value="trace">미량 (±)</option>
+                        <option value="1+">1+</option>
+                        <option value="2+">2+</option>
+                        <option value="3+">3+</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="protein">단백뇨 (Protein)</label>
+                    <select id="protein" name="protein" class="form-control" required>
+                        <option value="">선택하세요</option>
+                        <option value="negative">음성 (-)</option>
+                        <option value="trace">미량 (±)</option>
+                        <option value="1+">1+</option>
+                        <option value="2+">2+</option>
+                        <option value="3+">3+</option>
+                        <option value="4+">4+</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="glucose">요당 (Glucose)</label>
+                    <select id="glucose" name="glucose" class="form-control" required>
+                        <option value="">선택하세요</option>
+                        <option value="negative">음성 (-)</option>
+                        <option value="trace">미량 (±)</option>
+                        <option value="1+">1+</option>
+                        <option value="2+">2+</option>
+                        <option value="3+">3+</option>
+                        <option value="4+">4+</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="ketones">케톤 (Ketones)</label>
+                    <select id="ketones" name="ketones" class="form-control" required>
+                        <option value="">선택하세요</option>
+                        <option value="negative">음성 (-)</option>
+                        <option value="trace">미량 (±)</option>
+                        <option value="small">Small (+)</option>
+                        <option value="moderate">Moderate (++)</option>
+                        <option value="large">Large (+++)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="bilirubin">빌리루빈 (Bilirubin)</label>
+                    <select id="bilirubin" name="bilirubin" class="form-control" required>
+                        <option value="">선택하세요</option>
+                        <option value="negative">음성 (-)</option>
+                        <option value="1+">1+</option>
+                        <option value="2+">2+</option>
+                        <option value="3+">3+</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="urobilinogen">우로빌리노겐 (Urobilinogen)</label>
+                    <select id="urobilinogen" name="urobilinogen" class="form-control" required>
+                        <option value="">선택하세요</option>
+                        <option value="normal">정상 (Normal)</option>
+                        <option value="1+">1+</option>
+                        <option value="2+">2+</option>
+                        <option value="3+">3+</option>
+                        <option value="4+">4+</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="blood">혈액 (Blood)</label>
+                    <select id="blood" name="blood" class="form-control" required>
+                        <option value="">선택하세요</option>
+                        <option value="negative">음성 (-)</option>
+                        <option value="trace">미량 (±)</option>
+                        <option value="1+">1+</option>
+                        <option value="2+">2+</option>
+                        <option value="3+">3+</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="nitrites">아질산염 (Nitrites)</label>
+                    <select id="nitrites" name="nitrites" class="form-control" required>
+                        <option value="">선택하세요</option>
+                        <option value="negative">음성 (-)</option>
+                        <option value="positive">양성 (+)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 스마트폰 자동 입력 모드 -->
+            <div style="background: #edf2f7; border-radius: 10px; padding: 20px; margin-top: 25px; border: 2px solid #cbd5e0;">
+                <h4 style="color: #2d3748; margin-bottom: 15px;">📱 스마트폰 자동 입력 모드</h4>
+                <p style="color: #4a5568; margin-bottom: 15px;">
+                    소변시험지를 밝은 곳에서 스마트폰으로 촬영하면 자동으로 분석됩니다.
+                </p>
+                <button type="button" onclick="activateAutoMode()" class="btn" style="background: #4299e1; color: white; width: 100%;">
+                    📸 자동 입력 모드 활성화
+                </button>
+            </div>
+        </div>
+
+        <!-- 건강 생활습관 분석 섹션 -->
+        <div class="result-card">
+            <h3 style="color: #667eea; margin-bottom: 20px; font-size: 1.5rem;">💪 건강 생활습관</h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div class="form-group">
+                    <label for="smoking">흡연 여부</label>
+                    <select id="smoking" name="smoking" class="form-control" required>
+                        <option value="">선택하세요</option>
+                        <option value="none">비흡연</option>
+                        <option value="quit">금연</option>
+                        <option value="light">가끔 흡연</option>
+                        <option value="moderate">보통 흡연</option>
+                        <option value="heavy">많이 흡연</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="drinking">음주 여부</label>
+                    <select id="drinking" name="drinking" class="form-control" required>
+                        <option value="">선택하세요</option>
+                        <option value="none">금주</option>
+                        <option value="light">가끔 음주</option>
+                        <option value="moderate">보통 음주</option>
+                        <option value="heavy">많이 음주</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="exercise">운동 여부</label>
+                    <select id="exercise" name="exercise" class="form-control" required>
+                        <option value="">선택하세요</option>
+                        <option value="none">운동 안함</option>
+                        <option value="light">가벼운 운동 (주 1-2회)</option>
+                        <option value="moderate">보통 운동 (주 3-4회)</option>
+                        <option value="heavy">많은 운동 (주 5회 이상)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- 제출 버튼 -->
+        <div style="text-align: center; margin-top: 30px;">
+            <button type="submit" class="btn btn-primary" style="font-size: 1.3rem; padding: 20px 40px;">
+                🚀 AI 분석 시작하기
+            </button>
+            <p style="color: #718096; margin-top: 15px; font-size: 1rem;">
+                입력된 정보를 바탕으로 AI가 건강 상태를 분석합니다
+            </p>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // BMI 자동 계산
+    const heightInput = document.getElementById('height');
+    const weightInput = document.getElementById('weight');
+
+    function calculateBMI() {
+        const height = parseFloat(heightInput.value);
+        const weight = parseFloat(weightInput.value);
+
+        if (height && weight) {
+            const heightInM = height / 100;
+            const bmi = weight / (heightInM * heightInM);
+
+            // BMI 표시 (선택사항)
+            console.log('계산된 BMI:', bmi.toFixed(1));
+        }
+    }
+
+    heightInput.addEventListener('input', calculateBMI);
+    weightInput.addEventListener('input', calculateBMI);
+
+    // 폼 제출시 로딩 표시
+    document.getElementById('urineTestForm').addEventListener('submit', function(e) {
+        const submitBtn = document.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '🔄 AI 분석 중...';
+        submitBtn.disabled = true;
+
+        speakText('소변 검사 정보를 AI가 분석하고 있습니다. 잠시만 기다려주세요.');
+    });
+
+    // 페이지 로드시 안내
+    setTimeout(() => {
+        speakText('소변검사 정보를 입력해주세요. 기본 정보부터 차례대로 입력하시면 됩니다.');
+    }, 1000);
+});
+
+// 필드별 도움말 표시
+function showHelp(field) {
+    const helpTexts = {
+        'specific_gravity': '비중은 소변의 농축 정도를 나타냅니다. 정상범위는 1.010-1.025입니다.',
+        'ph': '소변의 산성도를 나타냅니다. 정상범위는 5.0-8.0입니다.',
+        'protein': '단백뇨는 신장 기능의 지표입니다. 정상은 음성입니다.',
+        'glucose': '요당은 혈당 조절의 지표입니다. 정상은 음성입니다.'
+    };
+
+    if (helpTexts[field]) {
+        alert(helpTexts[field]);
+        speakText(helpTexts[field]);
+    }
+}
+
+// 자동 입력 모드 활성화 함수
+function activateAutoMode() {
+    alert('현재 준비중입니다');
+    speakText('자동 입력 모드는 현재 준비중입니다. 수동 입력으로 진행해주세요.');
+}
+</script>
+{% endblock %}
