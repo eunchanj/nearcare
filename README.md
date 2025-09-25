@@ -55,7 +55,7 @@
 ### 1. 프로젝트 클론
 ```bash
 git clone https://github.com/eunchanj/nearcare.git
-cd SAI
+cd nearcare
 ```
 
 ### 2. 가상환경 설정 (권장)
